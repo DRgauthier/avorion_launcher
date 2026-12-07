@@ -1,0 +1,21 @@
+{
+  "name": "avorion-server-bridge",
+  "version": "1.0.0",
+  "description": "Dedicated Web Control Panel and Safe-Shutdown Bridge for Avorion Dedicated Server (BarnesWorld_V2)",
+  "main": "avorion-bridge.js",
+  "scripts": {
+    "start": "node avorion-bridge.js",
+    "test": "node test/verify.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

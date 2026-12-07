@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avorion Dedicated Server — RG Family Hub</title>
+  <meta
+    name="description"
+    content="Self-hosted Avorion Dedicated Server web control panel for Barnes World (BarnesWorld_V2) with live console streaming and safe 4-stage shutdown and restart."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="hub-shell">
+    <!-- Top Navigation Bar (RG Family Hub Style) -->
+    <header class="hub-header">
+      <div class="hub-brand">
+        <div class="hub-brand__mark" aria-hidden="true">RG</div>
+        <div>
+          <p class="hub-brand__title">RG Family Hub</p>
+          <span class="hub-brand__sub">Game Server Control &bull; Port 3007</span>
+        </div>
+      </div>
+
+      <div class="hub-header__right">
+        <div class="hub-socket-pill" id="socket-status-pill" title="Live Socket.IO bridge connection">
+          <span class="hub-socket-dot" id="socket-dot" data-state="reconnecting" aria-hidden="true"></span>
+          <span id="socket-label">Connecting&hellip;</span>
+        </div>
+        <a class="hub-return" href="https://rgfamily.app" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Family Hub</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Avorion Server Control Panel -->
+    <main>
+      <section class="av-card" aria-labelledby="server-title">
+        <!-- Header: Identity & Live Status -->
+        <div class="av-card__header">
+          <div class="av-card__identity">
+            <div class="av-card__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 19 7 19 17 12 22 5 17 5 7 12 2"></polygon>
+                <polyline points="12 22 12 12"></polyline>
+                <polyline points="19 7 12 12 5 7"></polyline>
+              </svg>
+            </div>
+            <div class="av-card__titles">
+              <h1 class="av-card__title" id="server-title">Avorion Dedicated Server</h1>
+              <div class="av-card__subtitle-row">
+                <span class="av-card__subtitle">Barnes World &bull; BarnesWorld_V2</span>
+                <span class="av-card__pid" id="pid-badge" hidden>PID &mdash;</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="av-status-cluster">
+            <span class="av-uptime" id="uptime-display" hidden>00:00:00</span>
+            <div class="av-badge" id="status-badge" data-status="OFFLINE" role="status" aria-live="polite">
+              <span class="av-badge__dot" aria-hidden="true"></span>
+              <span class="av-badge__spinner" aria-hidden="true"></span>
+              <span id="status-text">OFFLINE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="av-card__body">
+          <!-- Server Address Box with 1-Click Copy -->
+          <div class="av-connection" aria-label="Server address">
+            <div class="av-connection__info">
+              <span class="av-connection__label">SERVER ADDRESS</span>
+              <code class="av-connection__value" id="server-address">avorion.rgfamily.app</code>
+            </div>
+
+            <button
+              type="button"
+              class="av-btn av-btn--subtle"
+              id="btn-copy-address"
+              data-copied="false"
+              aria-label="Copy server address avorion.rgfamily.app"
+            >
+              <svg id="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <svg id="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span id="copy-address-label">Copy</span>
+            </button>
+          </div>
+
+          <!-- Server Lifecycle Action Controls -->
+          <div class="av-controls">
+            <div class="av-actions">
+              <button type="button" class="av-btn av-btn--start" id="btn-start">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>Start Server</span>
+              </button>
+
+              <button type="button" class="av-btn av-btn--stop" id="btn-stop" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+                </svg>
+                <span>Graceful Stop</span>
+              </button>
+
+              <button
+                type="button"
+                class="av-btn av-btn--restart"
+                id="btn-restart"
+                data-spinning="false"
+                disabled
+              >
+                <svg id="icon-restart" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                <span class="av-btn__spinner" id="spinner-restart" aria-hidden="true" hidden></span>
+                <span id="label-restart">Restart Server</span>
+              </button>
+            </div>
+
+            <div class="av-feedback" id="action-feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Live Safe Shutdown / Restart Stage Progress (Shown during STOPPING / RESTARTING) -->
+          <div class="av-stage-banner" id="stage-banner" hidden aria-live="polite">
+            <div class="av-stage-banner__top">
+              <span class="av-btn__spinner" aria-hidden="true"></span>
+              <span id="stage-message">Initiating safe shutdown sequence&hellip;</span>
+            </div>
+            <div class="av-stage-steps" id="stage-steps" data-mode="stop">
+              <div class="av-step" data-step="announcing" data-state="pending">
+                <span class="av-step__index">1</span>
+                <span>/say</span>
+              </div>
+              <div class="av-step" data-step="saving" data-state="pending">
+                <span class="av-step__index">2</span>
+                <span>/save</span>
+              </div>
+              <div class="av-step" data-step="stopping" data-state="pending">
+                <span class="av-step__index">3</span>
+                <span>/stop</span>
+              </div>
+              <div class="av-step" data-step="watchdog" data-state="pending">
+                <span class="av-step__index">4</span>
+                <span>Exit Check</span>
+              </div>
+              <div class="av-step" data-step="relaunch-wait" data-state="pending" id="step-relaunch" hidden>
+                <span class="av-step__index">5</span>
+                <span>Relaunch</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Streaming Console -->
+          <div class="av-terminal">
+            <div class="av-terminal__bar">
+              <span class="av-terminal__label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+                <span>Live Console</span>
+                <span class="av-terminal__count" id="console-line-count">0 lines</span>
+              </span>
+
+              <div class="av-terminal__tools">
+                <label class="av-toggle" for="toggle-autoscroll">
+                  <input
+                    type="checkbox"
+                    class="av-toggle__input"
+                    id="toggle-autoscroll"
+                    checked
+                  />
+                  <span class="av-toggle__track" aria-hidden="true">
+                    <span class="av-toggle__thumb"></span>
+                  </span>
+                  <span>Auto-scroll</span>
+                </label>
+
+                <button type="button" class="av-btn av-btn--ghost" id="btn-clear-console">
+                  Clear Console
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="av-terminal__viewport"
+              id="console-viewport"
+              role="log"
+              aria-live="off"
+              aria-label="Avorion dedicated server console output"
+            >
+              <div class="av-terminal__empty" id="console-empty">
+                Waiting for console output&hellip;
+              </div>
+            </div>
+
+            <button type="button" class="av-terminal__jump" id="btn-jump-bottom" hidden>
+              Jump to latest &darr;
+            </button>
+          </div>
+
+          <!-- Admin Command Input -->
+          <form class="av-command-form" id="command-form" autocomplete="off">
+            <div class="av-command-input-wrap" id="command-input-wrap" data-disabled="true">
+              <span class="av-command-prompt" aria-hidden="true">&gt;</span>
+              <input
+                type="text"
+                class="av-command-input"
+                id="command-input"
+                placeholder="Server must be online to send admin commands (e.g. /save, /players, /say Hello)..."
+                aria-label="Avorion server admin command"
+                disabled
+              />
+            </div>
+            <button type="submit" class="av-btn av-btn--send" id="btn-send-command" disabled>
+              Send
+            </button>
+          </form>
+        </div>
+
+        <!-- Subtle Footer Context -->
+        <div class="av-card__footer">
+          <span>Safe shutdown enforces <code>/say</code> &rarr; 2s &rarr; <code>/save</code> &rarr; 3s &rarr; <code>/stop</code> &rarr; 15s watchdog</span>
+          <span>Galaxy: <code>BarnesWorld_V2</code></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
